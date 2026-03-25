@@ -2,24 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { getUserFromToken } from "@/lib/auth";
 
 export default function Home() {
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    const storedUser = localStorage.getItem("user");
+    async function validate() {
+      const userData = await getUserFromToken();
 
-    if (!token || !storedUser) {
-      router.push("/login");
-      return;
+      if (!userData) {
+        localStorage.clear();
+        router.push("/login");
+        return;
+      }
+
+      setUser(userData);
+      setLoading(false);
     }
 
-    setUser(JSON.parse(storedUser));
+    validate();
   }, []);
 
-  if (!user) return null;
+  if (loading) {
+    return <div className="p-8">Carregando...</div>;
+  }
 
   return (
     <div className="flex h-screen bg-zinc-100">
@@ -57,18 +66,18 @@ export default function Home() {
         </button>
       </aside>
 
-      {/* Conteúdo principal */}
+      {/* Conteúdo */}
       <main className="flex-1 p-8">
         <h1 className="text-2xl font-bold mb-4">
           Bem-vindo, {user.nome_completo} 👋
         </h1>
 
         <p className="text-zinc-600">
-          Seu gabinete: {user.gabinete}
+          Gabinete: {user.gabinete}
         </p>
 
         <div className="mt-6 p-6 bg-white rounded shadow">
-          <p>Área principal do sistema (dashboard)</p>
+          Dashboard do sistema
         </div>
       </main>
     </div>

@@ -45,6 +45,22 @@ def login():
 @auth_bp.route("/me", methods=["GET"])
 @auth_required
 def me():
+    user_id = request.user["id"]
+
+    # busca no banco o usuário completo
+    res = select("users", {"id": f"eq.{user_id}"})
+
+    if not res or len(res) == 0:
+        return {"error": "Usuário não encontrado"}, 404
+
+    user = res[0]
+
     return {
-        "user": request.user
+        "user": {
+            "id": user["id"],
+            "username": user["username"],
+            "nome_completo": user["nome_completo"],
+            "gabinete": user["gabinete"],
+            "role": user["role"]
+        }
     }
