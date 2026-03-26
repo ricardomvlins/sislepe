@@ -13,14 +13,28 @@ def select(table, filters=None):
 
     if filters:
         params = filters
-        response = requests.get(url, headers=HEADERS, params=params)
+        response = requests.get(
+            url,
+            headers=HEADERS,
+            params=params,
+            verify=False
+        )
     else:
-        response = requests.get(url, headers=HEADERS)
+        response = requests.get(
+            url,
+            headers=HEADERS,
+            verify=False
+        )
 
     return response.json()
 
 
 def insert(table, data):
     url = f"{BASE_URL}/{table}"
-    response = requests.post(url, json=data, headers=HEADERS)
+    response = requests.post(
+        url,
+        json=data,
+        headers=HEADERS,
+        verify=False
+    )
     return response.json()
